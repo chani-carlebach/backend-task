@@ -1,0 +1,46 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a  hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  output   = "../generated/prisma"
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum GameStatus {
+  Waiting
+  Live
+}
+
+enum ParticipantRole {
+  Player
+}
+
+model User {
+  id           Int               @id @default(autoincrement())
+  participants GameParticipant[]
+}
+
+model Game {
+  id           Int               @id @default(autoincrement())
+  status       GameStatus        @default(Waiting)
+  participants GameParticipant[]
+}
+
+model GameParticipant {
+  id     Int             @id @default(autoincrement())
+  userId Int
+  gameId Int
+  role   ParticipantRole @default(Player)
+  score  Int             @default(0)
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  @@unique([userId, gameId]) // מונע הרשמה כפולה
+}
